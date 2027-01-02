@@ -1,14 +1,11 @@
+import { cookies } from 'next/headers'
 import { type NextRequest, NextResponse } from 'next/server'
 
 import type { AppUser, AuthProvider } from '@/lib/auth/types'
 
 export const DEFAULT_ANONYMOUS_USER_ID = 'anonymous-user'
+const GUEST_COOKIE_NAME = 'vectron_guest_id'
 
-/**
- * Anonymous mode (`ENABLE_AUTH=false`): all users share one configured user
- * ID. Preserves the previous skip-authentication behavior, including the
- * Morphic Cloud guard and the startup warning.
- */
 export const noneAuthProvider: AuthProvider = {
   name: 'none',
   capabilities: {
@@ -25,26 +22,43 @@ export const noneAuthProvider: AuthProvider = {
   },
 
   async getCurrentUserId(): Promise<string | undefined> {
-    // Guard: Prevent disabling auth in Morphic Cloud deployments
     if (process.env.MORPHIC_CLOUD_DEPLOYMENT === 'true') {
       throw new Error(
         'ENABLE_AUTH=false is not allowed in MORPHIC_CLOUD_DEPLOYMENT'
       )
     }
 
-    // Always warn when authentication is disabled (except in tests)
-    if (process.env.NODE_ENV !== 'test') {
-      console.warn(
-        '⚠️  Authentication disabled. Running in anonymous mode.\n' +
-          '   All users share the same user ID. For personal use only.'
-      )
+    try {
+      const cookieStore = await cookies()
+      const guestId = cookieStore.get(GUEST_COOKIE_NAME)?.value
+      if (guestId) {
+        return guestId
+      }
+    } catch {
+      // Fallback if called outside request context
     }
 
     return process.env.ANONYMOUS_USER_ID || DEFAULT_ANONYMOUS_USER_ID
   },
 
   async handleSession(request: NextRequest): Promise<NextResponse> {
-    // Anonymous mode enforces no redirects
-    return NextResponse.next({ request })
+    const existingGuestId = request.cookies.get(GUEST_COOKIE_NAME)?.value
+    if (existingGuestId) {
+      return NextResponse.next({ request })
+    }
+
+    const newGuestId = guest_${crypto.randomUUID()}
+    request.cookies.set(GUEST_COOKIE_NAME, newGuestId)
+
+    const response = NextResponse.next({ request })
+    response.cookies.set(GUEST_COOKIE_NAME, newGuestId, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 365 // 1 year private browser session
+    })
+
+    return response
   }
 }
