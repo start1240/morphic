@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from 'next/server'
 import type { AppUser, AuthProvider } from '@/lib/auth/types'
 
 export const DEFAULT_ANONYMOUS_USER_ID = 'anonymous-user'
-const GUEST_COOKIE_NAME = 'vectron_guest_id'
+export const GUEST_COOKIE_NAME = 'vectron_guest_id'
 
 export const noneAuthProvider: AuthProvider = {
   name: 'none',
@@ -25,19 +25,6 @@ export const noneAuthProvider: AuthProvider = {
       throw new Error(
         'ENABLE_AUTH=false is not allowed in MORPHIC_CLOUD_DEPLOYMENT'
       )
-    }
-
-    if (typeof window === 'undefined') {
-      try {
-        const { cookies } = await import('next/headers')
-        const cookieStore = await cookies()
-        const guestId = cookieStore.get(GUEST_COOKIE_NAME)?.value
-        if (guestId) {
-          return guestId
-        }
-      } catch {
-        // Fallback if called outside request context
-      }
     }
 
     return process.env.ANONYMOUS_USER_ID || DEFAULT_ANONYMOUS_USER_ID
