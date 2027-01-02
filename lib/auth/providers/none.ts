@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers'
 import { type NextRequest, NextResponse } from 'next/server'
 
 import type { AppUser, AuthProvider } from '@/lib/auth/types'
@@ -28,14 +27,17 @@ export const noneAuthProvider: AuthProvider = {
       )
     }
 
-    try {
-      const cookieStore = await cookies()
-      const guestId = cookieStore.get(GUEST_COOKIE_NAME)?.value
-      if (guestId) {
-        return guestId
+    if (typeof window === 'undefined') {
+      try {
+        const { cookies } = await import('next/headers')
+        const cookieStore = await cookies()
+        const guestId = cookieStore.get(GUEST_COOKIE_NAME)?.value
+        if (guestId) {
+          return guestId
+        }
+      } catch {
+        // Fallback if called outside request context
       }
-    } catch {
-      // Fallback if called outside request context
     }
 
     return process.env.ANONYMOUS_USER_ID || DEFAULT_ANONYMOUS_USER_ID
@@ -56,7 +58,7 @@ export const noneAuthProvider: AuthProvider = {
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
       path: '/',
-      maxAge: 60 * 60 * 24 * 365 // 1 year private browser session
+      maxAge: 60 * 60 * 24 * 365
     })
 
     return response
