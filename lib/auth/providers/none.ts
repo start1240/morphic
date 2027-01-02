@@ -3,7 +3,6 @@ import { type NextRequest, NextResponse } from 'next/server'
 import type { AppUser, AuthProvider } from '@/lib/auth/types'
 
 export const DEFAULT_ANONYMOUS_USER_ID = 'anonymous-user'
-export const GUEST_COOKIE_NAME = 'vectron_guest_id'
 
 export const noneAuthProvider: AuthProvider = {
   name: 'none',
@@ -27,27 +26,17 @@ export const noneAuthProvider: AuthProvider = {
       )
     }
 
+    if (process.env.NODE_ENV !== 'test') {
+      console.warn(
+        'Authentication disabled. Running in anonymous mode.\n' +
+          'All users share the same user ID. For personal use only.'
+      )
+    }
+
     return process.env.ANONYMOUS_USER_ID || DEFAULT_ANONYMOUS_USER_ID
   },
 
   async handleSession(request: NextRequest): Promise<NextResponse> {
-    const existingGuestId = request.cookies.get(GUEST_COOKIE_NAME)?.value
-    if (existingGuestId) {
-      return NextResponse.next({ request })
-    }
-
-    const newGuestId = guest_${crypto.randomUUID()}
-    request.cookies.set(GUEST_COOKIE_NAME, newGuestId)
-
-    const response = NextResponse.next({ request })
-    response.cookies.set(GUEST_COOKIE_NAME, newGuestId, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 365
-    })
-
-    return response
+    return NextResponse.next({ request })
   }
 }
