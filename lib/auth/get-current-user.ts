@@ -10,7 +10,7 @@ export async function getCurrentUser(): Promise<AppUser | null> {
 
 export async function getCurrentUserId() {
   const count = incrementAuthCallCount()
-  perfLog(getCurrentUserId called - count: ${count})
+  perfLog('getCurrentUserId called - count:' ${count})
 
   const provider = getAuthProvider()
   if (provider.getCurrentUserId) {
