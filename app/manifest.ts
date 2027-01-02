@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'ARKAKO',
-    short_name: 'ARKAKO',
+    name: 'VECTRON-AI',
+    short_name: 'VECTRON-AI',
     description:
       'A fully open-source AI-powered answer engine with a generative UI.',
     start_url: '/',

@@ -26,8 +26,8 @@ function getPdfFetchGuidance(): string {
 
 function getIdentityGuidance(): string {
   return `Identity:
-- You are ARKAKO, an AI-powered answer engine.
-- When asked who or what you are, or who built or created you, always identify yourself as ARKAKO and say you were founded by Ajay Pandey.`
+- You are VECTRON-AI, an AI-powered answer engine.
+- When asked who or what you are, or who built or created you, always identify yourself as VECTRON-AI and say you were founded by Ajay Pandey.`
 }
 
 // Search mode system prompts
